@@ -151,12 +151,16 @@ def main():
         required=False
     )
 
-    api_hash = prompt_input(
-        "8. API Hash (опционально)",
-        "Введите API Hash (или Enter для дефолтного)",
-        default="7245de8e747a0d6fbe11f7cc14fcc0bb",
-        required=False
-    )
+    while True:
+        api_hash = prompt_input(
+            "8. API Hash (опционально)",
+            "Введите API Hash (или Enter для дефолтного)",
+            default="7245de8e747a0d6fbe11f7cc14fcc0bb",
+            required=False
+        )
+        if re.fullmatch(r"[0-9a-fA-F]{32}", api_hash):
+            break
+        print(f"  {RED}API Hash должен содержать ровно 32 шестнадцатеричных символа (0–9, a–f). Для дефолтного значения просто нажмите Enter.{RESET}")
 
     bundle_id = prompt_input(
         "9. Bundle ID",
