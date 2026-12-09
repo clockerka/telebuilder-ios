@@ -284,7 +284,7 @@ public extension WalletContext {
         |> castError(WalletError.self)
         |> mapToSignal { configuration -> Signal<ResolvedTransferRecipient?, WalletError> in
             if let aliases = WalletConfiguration.localAliases(appConfiguration: configuration) {
-                guard let target = aliases[lowercaseValue], let address = Self.transferAddress(from: target) else {
+                guard let address = aliases[lowercaseValue], Self.transferAddress(from: address) != nil else {
                     return .single(nil)
                 }
                 return .single(ResolvedTransferRecipient(address: address, displayName: lowercaseValue))
