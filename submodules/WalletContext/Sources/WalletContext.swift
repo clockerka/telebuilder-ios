@@ -644,6 +644,13 @@ public struct WalletConfiguration: Equatable, Sendable {
         self.isStakingAvailable = isStakingAvailable
     }
 
+    public static func localAliases(appConfiguration: AppConfiguration) -> [String: String]? {
+        guard appConfiguration.data?["wallet_internal_gram"] as? Bool == true,
+              let aliases = appConfiguration.data?["wallet_local_aliases"] as? [String: String] else {
+            return nil
+        }
+        return aliases
+    }
     public static func giftCollection(slug: String) -> String {
         if let range = slug.range(of: "-", options: .backwards), !slug[range.upperBound...].isEmpty, slug[range.upperBound...].allSatisfy(\.isNumber) {
             return String(slug[..<range.lowerBound])

@@ -1278,13 +1278,13 @@ public final class WalletCardComponent: Component {
                 )
             }
 
-            let addressText = formattedWalletAddress(component.address)
+            let addressText = component.address.hasSuffix(".ton") ? component.address : formattedWalletAddress(component.address).uppercased()
 
             let _ = self.addressOutline.update(
                 transition: transition,
                 component: AnyComponent(MultilineTextComponent(
                     text: .plain(NSAttributedString(
-                        string: addressText.uppercased(),
+                        string: addressText,
                         font: Font.monospace(11.0 * scale),
                         textColor: UIColor(rgb: 0xffffff, alpha: 0.1)
                     )),
@@ -1298,7 +1298,7 @@ public final class WalletCardComponent: Component {
                 transition: transition,
                 component: AnyComponent(MultilineTextComponent(
                     text: .plain(NSAttributedString(
-                        string: addressText.uppercased(),
+                        string: addressText,
                         font: Font.monospace(11.0 * scale),
                         textColor: self.giftAddressColor
                     )),

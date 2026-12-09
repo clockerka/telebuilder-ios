@@ -3935,6 +3935,10 @@ private final class WalletScreenComponent: Component {
             }
             let cardOriginY = additionalBalancesOriginY + self.cardTransitionStart
             let walletAddress = self.walletAddress
+            let configuration = component.context.currentAppConfiguration.with { $0 }
+            let alias = walletAddress.flatMap { address in
+                WalletConfiguration.localAliases(appConfiguration: configuration)?.filter { $0.value == address }.keys.sorted().first
+            }
             let fiatCurrency = self.walletState?.fiat.selectedCurrency ?? .usd
             let fiatRate = self.walletState?.fiat.selectedRate
             self.card.parentState = state
@@ -3947,7 +3951,7 @@ private final class WalletScreenComponent: Component {
                     fiatRate: fiatRate,
                     dateTimeFormat: environment.dateTimeFormat,
                     name: self.accountName,
-                    address: walletAddress ?? "",
+                    address: alias ?? walletAddress ?? "",
                     isVisible: environment.isVisible,
                     cardPressed: { [weak self] in
                         self?.openReceive()

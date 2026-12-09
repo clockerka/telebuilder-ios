@@ -280,8 +280,18 @@ public extension WalletContext {
               !value.unicodeScalars.contains(where: CharacterSet.whitespacesAndNewlines.contains) else {
             return .single(nil)
         }
-        return self.signal(name: "resolve_transfer_recipient") { impl, _ in
-            try await impl.resolveTransferRecipient(value)
+        return self.engine.data.get(TelegramEngine.EngineData.Item.Configuration.App())
+        |> castError(WalletError.self)
+        |> mapToSignal { configuration -> Signal<ResolvedTransferRecipient?, WalletError> in
+            if let aliases = WalletConfiguration.localAliases(appConfiguration: configuration) {
+                guard let target = aliases[lowercaseValue], let address = Self.transferAddress(from: target) else {
+                    return .single(nil)
+                }
+                return .single(ResolvedTransferRecipient(address: address, displayName: lowercaseValue))
+            }
+            return self.signal(name: "resolve_transfer_recipient") { impl, _ in
+                try await impl.resolveTransferRecipient(value)
+            }
         }
     }
 
