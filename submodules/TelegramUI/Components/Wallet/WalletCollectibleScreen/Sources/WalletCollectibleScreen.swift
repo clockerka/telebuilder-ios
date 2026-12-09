@@ -1554,6 +1554,11 @@ private final class WalletCollectibleContentComponent: Component {
                         self?.openTransfer()
                     })
                 ]
+                if component.collectible.address.hasPrefix("gramsrv:"), let gift = self.uniqueGift {
+                    headerButtons.append((self.wearButton, environment.strings.Gift_View_Header_Wear, "Premium/Collectible/Wear", true, {
+                        let _ = component.context.engine.accountData.setStarGiftStatus(starGift: gift, expirationDate: nil).startStandalone()
+                    }))
+                }
                 if let stickerState = component.stickerHost?.stickerMenuState(collectible: component.collectible) {
                     let hasColor = stickerState.canStyle || stickerState.isStyled
                     headerButtons.append((self.giftAddToCardButton, stickerState.isOnCard ? environment.strings.Wallet_Collectible_Header_RemoveFromCard : environment.strings.Wallet_Collectible_Header_AddToCard, stickerState.isOnCard ? "Wallet/RemoveFromCard" : "Wallet/MoveToWallet", true, { [weak self] in
