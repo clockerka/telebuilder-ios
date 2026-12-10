@@ -1554,7 +1554,8 @@ private final class WalletCollectibleContentComponent: Component {
                         self?.openTransfer()
                     })
                 ]
-                if component.collectible.address.hasPrefix("gramsrv:"), let gift = self.uniqueGift {
+                if let gift = self.uniqueGift, gift.giftAddress == nil,
+                   component.context.walletContext?.stateValue.walletAddress != nil {
                     headerButtons.append((self.wearButton, environment.strings.Gift_View_Header_Wear, "Premium/Collectible/Wear", true, {
                         let _ = component.context.engine.accountData.setStarGiftStatus(starGift: gift, expirationDate: nil).startStandalone()
                     }))
