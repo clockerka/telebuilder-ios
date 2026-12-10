@@ -1293,20 +1293,26 @@ private final class WalletCollectibleContentComponent: Component {
         ) -> [TableComponent.Item] {
             let ownerFont = Font.monospace(15.0)
             let ownerAddress = component.context.walletContext?.stateValue.walletAddress ?? ""
+            let configuration = component.context.currentAppConfiguration.with { $0 }
+            let ownerAlias = WalletConfiguration.localAliases(appConfiguration: configuration)?.filter { $0.value == ownerAddress }.keys.sorted().first
             let ownerText = NSMutableAttributedString()
-            var ownerIndex = ownerAddress.startIndex
-            var ownerGroupIndex = 0
-            while ownerIndex < ownerAddress.endIndex {
-                let row = ownerGroupIndex / 4
-                let column = ownerGroupIndex % 4
-                let color = (row + column).isMultiple(of: 2) ? theme.list.itemPrimaryTextColor : theme.list.itemSecondaryTextColor
-                if ownerGroupIndex != 0 {
-                    ownerText.append(NSAttributedString(string: column == 0 ? "\n" : " ", font: ownerFont, textColor: color))
+            if let ownerAlias {
+                ownerText.append(NSAttributedString(string: ownerAlias, font: ownerFont, textColor: theme.list.itemPrimaryTextColor))
+            } else {
+                var ownerIndex = ownerAddress.startIndex
+                var ownerGroupIndex = 0
+                while ownerIndex < ownerAddress.endIndex {
+                    let row = ownerGroupIndex / 4
+                    let column = ownerGroupIndex % 4
+                    let color = (row + column).isMultiple(of: 2) ? theme.list.itemPrimaryTextColor : theme.list.itemSecondaryTextColor
+                    if ownerGroupIndex != 0 {
+                        ownerText.append(NSAttributedString(string: column == 0 ? "\n" : " ", font: ownerFont, textColor: color))
+                    }
+                    let endIndex = ownerAddress.index(ownerIndex, offsetBy: 4, limitedBy: ownerAddress.endIndex) ?? ownerAddress.endIndex
+                    ownerText.append(NSAttributedString(string: String(ownerAddress[ownerIndex ..< endIndex]), font: ownerFont, textColor: color))
+                    ownerIndex = endIndex
+                    ownerGroupIndex += 1
                 }
-                let endIndex = ownerAddress.index(ownerIndex, offsetBy: 4, limitedBy: ownerAddress.endIndex) ?? ownerAddress.endIndex
-                ownerText.append(NSAttributedString(string: String(ownerAddress[ownerIndex ..< endIndex]), font: ownerFont, textColor: color))
-                ownerIndex = endIndex
-                ownerGroupIndex += 1
             }
 
             let model = self.giftTrait(key: "model", collectible: component.collectible, strings: strings)
